@@ -39,7 +39,7 @@ export function DemoChat() {
               <ChatIcon />
             </span>
             <div>
-              <h2>Mulai dari website arang atau briket</h2>
+              <h2>Mulai dari website exporter</h2>
               <p className="small muted">
                 Agent membaca halaman, menebak produk, lalu memeringkat tiga negara tujuan.
               </p>
@@ -80,7 +80,7 @@ export function DemoChat() {
             </p>
           ) : null}
           <p className="demo-start-note">
-            Gratis, tanpa akun. Hasil demo adalah preview tiga negara, bukan laporan lengkap.
+            Gratis, tanpa akun. Preview tiga negara dengan cakupan data yang sudah dimuat.
           </p>
         </form>
       </section>

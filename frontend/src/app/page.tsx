@@ -21,7 +21,7 @@ export default function HomePage() {
       </header>
       <section className="public-main">
         <header className="hero">
-          <h1>Pasar ekspor arang dan briket, dibaca dari website Anda.</h1>
+          <h1>Riset pasar ekspor, dimulai dari website Anda.</h1>
           <p>
             Agent membaca produk exporter, memeriksa data impor, tarif, dan logistik,
             lalu menampilkan tiga negara tujuan yang paling siap.

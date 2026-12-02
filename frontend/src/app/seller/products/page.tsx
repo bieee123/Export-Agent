@@ -121,7 +121,7 @@ export default function ProductsPage() {
               className="input"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Briket tempurung kelapa"
+              placeholder="Contoh: kopi arabika"
               required
             />
           </label>
