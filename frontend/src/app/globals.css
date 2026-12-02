@@ -1,14 +1,14 @@
 :root {
-  --paper: #f4f1e8;
-  --panel: #fffdf8;
-  --panel-2: #f8f5ec;
-  --ink: #1c241d;
+  --paper: #f6f7f4;
+  --panel: #ffffff;
+  --panel-2: #f7faf7;
+  --ink: #182018;
   --muted: #5f6b60;
-  --line: #d7d1c2;
-  --line-strong: #b9b2a0;
-  --green: #1d5c43;
-  --green-deep: #163f30;
-  --green-soft: #e3eee7;
+  --line: #dfe5dc;
+  --line-strong: #c3ccc1;
+  --green: #18794e;
+  --green-deep: #11603c;
+  --green-soft: #e7f5ec;
   --amber: #7a5116;
   --amber-soft: #f7ead2;
   --red: #9b2c23;
@@ -231,7 +231,7 @@ button:disabled {
   width: fit-content;
   border-radius: 6px;
   padding: 2px 7px;
-  background: #ece8de;
+  background: #eef2eb;
   color: #4e574f;
   font-size: 11px;
   font-weight: 650;
@@ -923,7 +923,7 @@ button:disabled {
   margin: 10px 0 8px;
   overflow: hidden;
   border-radius: 99px;
-  background: #e8e2d5;
+  background: #e4e9e1;
 }
 
 .budget-meter span {
@@ -1006,7 +1006,7 @@ button:disabled {
   height: 8px;
   overflow: hidden;
   border-radius: 99px;
-  background: #e8e2d5;
+  background: #e4e9e1;
 }
 
 .progress span {
@@ -1170,7 +1170,7 @@ button:disabled {
   margin: 6px 0 5px;
   overflow: hidden;
   border-radius: 99px;
-  background: #e8e2d5;
+  background: #e4e9e1;
 }
 
 .score-bar span {
