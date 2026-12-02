@@ -17,6 +17,11 @@ export default async function SellerDashboard() {
   const org = me.organization;
   const loaded = await backendGet<ProductSummary[]>("/products");
   const products = loaded ?? [];
+  const confirmed = products.filter((product) => product.status === "confirmed").length;
+  const pending = products.filter(
+    (product) => product.status === "pending_confirmation",
+  ).length;
+  const withSnapshot = products.filter((product) => product.current_snapshot_id).length;
   const nextProduct = products.find((product) => !product.current_snapshot_id) ?? products[0];
   const next = !products.length
     ? {
@@ -57,6 +62,29 @@ export default async function SellerDashboard() {
       {loaded === null ? (
         <div className="error-box">Daftar produk tidak dapat dimuat. Muat ulang halaman.</div>
       ) : null}
+
+      <section className="metric-grid" aria-label="Ringkasan produk">
+        <article className="metric-card">
+          <span className="metric-label">Produk</span>
+          <strong className="metric-value">{products.length}</strong>
+          <span className="metric-note">Total produk di workspace</span>
+        </article>
+        <article className="metric-card accent">
+          <span className="metric-label">Siap dinilai</span>
+          <strong className="metric-value">{confirmed}</strong>
+          <span className="metric-note">Fact sheet sudah dikonfirmasi</span>
+        </article>
+        <article className="metric-card">
+          <span className="metric-label">Perlu konfirmasi</span>
+          <strong className="metric-value">{pending}</strong>
+          <span className="metric-note">Field menunggu keputusan Anda</span>
+        </article>
+        <article className="metric-card">
+          <span className="metric-label">Snapshot siap</span>
+          <strong className="metric-value">{withSnapshot}</strong>
+          <span className="metric-note">Produk siap masuk penilaian pasar</span>
+        </article>
+      </section>
 
       <section className="dashboard-layout">
         <article className="surface">
