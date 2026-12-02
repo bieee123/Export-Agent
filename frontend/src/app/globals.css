@@ -207,9 +207,11 @@ button:disabled {
   color: var(--ink);
 }
 
-.input:focus {
+.input:focus-visible,
+.composer textarea:focus-visible {
+  outline: none;
   border-color: var(--green);
-  box-shadow: 0 0 0 3px var(--green-soft);
+  box-shadow: 0 0 0 2px #c7ddce;
 }
 
 .field {
@@ -431,6 +433,7 @@ button:disabled {
   display: flex;
   align-items: stretch;
   gap: 8px;
+  margin-bottom: 12px;
 }
 
 .demo-start-row .input {
@@ -556,11 +559,6 @@ button:disabled {
   background: #fff;
   color: var(--ink);
   resize: vertical;
-}
-
-.composer textarea:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px var(--green-soft);
 }
 
 .consent {
