@@ -1,0 +1,124 @@
+import Link from "next/link";
+
+import type { ProductSummary } from "@/lib/api";
+import { backendGet, requireUser } from "@/lib/server-auth";
+
+export const dynamic = "force-dynamic";
+
+function statusLabel(status: string): string {
+  if (status === "confirmed") return "Siap dinilai";
+  if (status === "pending_confirmation") return "Perlu konfirmasi";
+  if (status === "extracting") return "Sedang diekstrak";
+  return "Draft";
+}
+
+export default async function SellerDashboard() {
+  const me = await requireUser(["seller_owner", "seller_member"]);
+  const org = me.organization;
+  const loaded = await backendGet<ProductSummary[]>("/products");
+  const products = loaded ?? [];
+  const nextProduct = products.find((product) => !product.current_snapshot_id) ?? products[0];
+  const next = !products.length
+    ? {
+        title: "Buat produk pertama",
+        text: "Tambahkan nama dan website exporter. Fact sheet akan disiapkan dari halaman itu.",
+        href: "/seller/products",
+        cta: "Buat produk",
+      }
+    : nextProduct && !nextProduct.current_snapshot_id
+      ? {
+          title: `Lengkapi ${nextProduct.name}`,
+          text: "Konfirmasi field wajib, lalu buat snapshot sebelum menilai pasar.",
+          href: `/seller/products/${nextProduct.id}`,
+          cta: "Buka fact sheet",
+        }
+      : {
+          title: "Jalankan skor pasar",
+          text: "Pilih produk dan HS code. Skor memakai data perdagangan yang sudah dimuat.",
+          href: "/seller/markets",
+          cta: "Buka pasar",
+        };
+
+  return (
+    <>
+      <header className="page-head">
+        <div>
+          <p className="page-kicker">Workspace seller</p>
+          <h1>{org?.name ?? "Seller"}</h1>
+          <p>
+            Verifikasi {org?.status ?? "pending"}, tahap {org?.stage ?? "pilot"}.
+          </p>
+        </div>
+        <Link className="button primary" href="/seller/products">
+          Tambah produk
+        </Link>
+      </header>
+
+      {loaded === null ? (
+        <div className="error-box">Daftar produk tidak dapat dimuat. Muat ulang halaman.</div>
+      ) : null}
+
+      <section className="dashboard-layout">
+        <article className="surface">
+          <div className="section-head">
+            <h2>Produk</h2>
+            <span className="small muted">{products.length} produk</span>
+          </div>
+          {products.length === 0 ? (
+            <div className="empty-state">
+              <strong>Belum ada produk</strong>
+              <p>Mulai dari satu website exporter. Setiap produk punya fact sheet sendiri.</p>
+              <Link className="button primary" href="/seller/products">
+                Buat produk pertama
+              </Link>
+            </div>
+          ) : (
+            <div className="product-list">
+              {products.slice(0, 6).map((product) => (
+                <Link
+                  className="product-row"
+                  key={product.id}
+                  href={`/seller/products/${product.id}`}
+                >
+                  <div>
+                    <strong>{product.name}</strong>
+                    <span>{product.primary_website_url ?? "URL website belum diisi"}</span>
+                  </div>
+                  <span className="badge">{statusLabel(product.status)}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </article>
+
+        <aside className="stack">
+          <article className="surface next-action">
+            <p className="page-kicker">Langkah berikutnya</p>
+            <h2>{next.title}</h2>
+            <p>{next.text}</p>
+            <Link className="button primary" href={next.href}>
+              {next.cta}
+            </Link>
+          </article>
+          <article className="surface">
+            <h2>Status akun</h2>
+            <dl className="definition-list">
+              <div>
+                <dt>Verifikasi</dt>
+                <dd>{org?.status ?? "pending"}</dd>
+              </div>
+              <div>
+                <dt>Tahap</dt>
+                <dd>{org?.stage ?? "pilot"}</dd>
+              </div>
+              <div>
+                <dt>Negara</dt>
+                <dd>{org?.country_code ?? "ID"}</dd>
+              </div>
+            </dl>
+          </article>
+        </aside>
+      </section>
+    </>
+  );
+}
