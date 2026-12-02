@@ -23,6 +23,10 @@ export function Turnstile({ siteKey, onToken }: Props) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    if (window.turnstile) setLoaded(true);
+  }, []);
+
+  useEffect(() => {
     if (!loaded || !container.current || !window.turnstile) return;
     const widgetId = window.turnstile.render(container.current, {
       sitekey: siteKey,

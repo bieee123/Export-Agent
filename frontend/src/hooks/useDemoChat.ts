@@ -13,13 +13,7 @@ import {
 } from "@/lib/demo-chat";
 
 export function useDemoChat(captchaToken: string) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 1,
-      role: "assistant",
-      text: "Tempel URL website exporter Anda. Saya akan menebak produk, menilai pasar, dan menampilkan tiga negara teratas.",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,6 +23,12 @@ export function useDemoChat(captchaToken: string) {
     setMessages((current) =>
       current.map((message) => (message.id === id ? { ...message, text: body, result } : message)),
     );
+  };
+
+  const reset = () => {
+    setMessages([]);
+    setText("");
+    setNotice("");
   };
 
   const submit = async (event: FormEvent) => {
@@ -73,5 +73,5 @@ export function useDemoChat(captchaToken: string) {
     }
   };
 
-  return { messages, text, setText, consent, setConsent, busy, notice, submit };
+  return { messages, text, setText, consent, setConsent, busy, notice, submit, reset };
 }
