@@ -21,10 +21,10 @@ export default function HomePage() {
       </header>
       <section className="public-main">
         <header className="hero">
-          <h1>Temukan buyer ekspor lewat percakapan.</h1>
+          <h1>Pasar ekspor arang dan briket, dibaca dari website Anda.</h1>
           <p>
-            Masukkan website exporter. Agent membaca produk, menilai negara tujuan, dan
-            menampilkan tiga pasar teratas. Kontak buyer terbuka setelah onboarding.
+            Agent membaca produk exporter, memeriksa data impor, tarif, dan logistik,
+            lalu menampilkan tiga negara tujuan yang paling siap.
           </p>
         </header>
         <DemoChat />

@@ -39,9 +39,9 @@ export function DemoChat() {
               <ChatIcon />
             </span>
             <div>
-              <h2>Mulai dari website exporter</h2>
+              <h2>Mulai dari website arang atau briket</h2>
               <p className="small muted">
-                Agent membaca halaman, menebak produk, lalu menampilkan tiga negara teratas.
+                Agent membaca halaman, menebak produk, lalu memeringkat tiga negara tujuan.
               </p>
             </div>
           </div>
