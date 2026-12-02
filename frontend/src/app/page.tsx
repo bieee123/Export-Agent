@@ -28,11 +28,11 @@ export default function HomePage() {
           </p>
         </header>
         <DemoChat />
-        <footer className="public-footer">
-          Hasil demo adalah teaser. Skor pasar bukan prediksi permintaan. Gunakan hanya
-          website yang Anda miliki atau berwenang.
-        </footer>
       </section>
+      <footer className="public-footer">
+        Hasil demo adalah teaser. Skor pasar bukan prediksi permintaan. Gunakan hanya
+        website yang Anda miliki atau berwenang.
+      </footer>
     </main>
   );
 }

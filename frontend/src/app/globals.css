@@ -357,24 +357,32 @@ button:disabled {
   padding: 6px 20px 8px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 12px;
+}
+
+.public-main:has(.chat) {
+  justify-content: flex-start;
 }
 
 .hero {
   flex: 0 0 auto;
   max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .hero h1 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: clamp(26px, 3.6vw, 40px);
   line-height: 1.05;
   letter-spacing: -0.035em;
 }
 
 .hero p {
-  margin: 0;
-  max-width: 720px;
+  margin: 0 auto;
+  max-width: 680px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.55;
@@ -383,13 +391,14 @@ button:disabled {
 .public-main .chat {
   flex: 1;
   min-height: 0;
+  width: 100%;
 }
 
 .demo-start {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  place-items: center;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
 }
 
 .demo-start-card {
@@ -481,6 +490,7 @@ button:disabled {
 .public-footer {
   flex: 0 0 auto;
   margin: 0;
+  padding: 8px 20px 12px;
   overflow: hidden;
   color: var(--muted);
   font-size: 11px;
@@ -1574,8 +1584,7 @@ button:disabled {
   }
 
   .demo-start {
-    place-items: start stretch;
-    align-content: center;
+    margin-top: 18px;
   }
 
   .public-footer {
