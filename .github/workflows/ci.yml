@@ -1,0 +1,85 @@
+name: ci
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: export_agent_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://export_app:export_app_dev@localhost:5432/export_agent_test
+      ADMIN_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/export_agent_test
+      SECRET_KEY: ci-secret-key-that-is-long-enough-123456
+      COOKIE_SECURE: "false"
+      ALLOWED_ORIGIN: http://localhost:3000
+      LLM_COST_PER_1K_USD: "1.0"
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Create app role
+        run: |
+          psql -h localhost -U postgres -d export_agent_test -c "CREATE ROLE export_app LOGIN PASSWORD 'export_app_dev';"
+          psql -h localhost -U postgres -d export_agent_test -c "GRANT CONNECT ON DATABASE export_agent_test TO export_app;"
+      - name: Install backend
+        working-directory: backend
+        run: pip install -e ".[dev]"
+      - name: Migrate
+        working-directory: backend
+        run: python -m alembic upgrade head
+      - name: Lint
+        working-directory: backend
+        run: ruff check src tests scripts
+      - name: Size and import boundaries
+        working-directory: backend
+        run: python scripts/check_limits.py
+      - name: Test
+        working-directory: backend
+        run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Typecheck
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Node
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Local data
+*.db
+*.sqlite3
+backups/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+!.env.example
+!backend/.env.example

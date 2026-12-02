@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local test fixtures and CI service credentials"
+paths = [
+  '''backend/tests/.*''',
+  '''scripts/e2e\.mjs''',
+  '''\.github/workflows/.*''',
+  '''backend/\.env\.example''',
+]
