@@ -1,5 +1,6 @@
 "use client";
 
+import { CountryLabel } from "@/components/CountryLabel";
 import type { Seller } from "@/lib/api";
 
 const CHECK_LABELS: Record<string, string> = {
@@ -34,7 +35,8 @@ export function SellerTable({
             <div>
               <h3>{seller.name}</h3>
               <p className="small muted">
-                {seller.country_code}, {seller.user_count} pengguna, status {seller.status}
+                <CountryLabel code={seller.country_code} />, {seller.user_count} pengguna,
+                status {seller.status}
               </p>
             </div>
             <span className="badge">{seller.stage}</span>

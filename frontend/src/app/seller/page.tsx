@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CountryLabel } from "@/components/CountryLabel";
 import type { ProductSummary } from "@/lib/api";
 import { backendGet, requireUser } from "@/lib/server-auth";
 
@@ -141,7 +142,9 @@ export default async function SellerDashboard() {
               </div>
               <div>
                 <dt>Negara</dt>
-                <dd>{org?.country_code ?? "ID"}</dd>
+                <dd>
+                  <CountryLabel code={org?.country_code ?? "ID"} />
+                </dd>
               </div>
             </dl>
           </article>

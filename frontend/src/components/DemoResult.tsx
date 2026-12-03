@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CountryLabel } from "@/components/CountryLabel";
 import { PilotForm } from "@/components/PilotForm";
 import type { DemoRequest } from "@/lib/api";
 
@@ -18,7 +19,9 @@ export function DemoResult({ result }: { result: DemoRequest }) {
       {result.top_countries.map((country) => (
         <div className="card" key={country.country_code}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-            <strong>{country.country_name}</strong>
+            <strong>
+              <CountryLabel code={country.country_code} name={country.country_name} />
+            </strong>
             <span className="badge green">{country.score_total.toFixed(1)}/100</span>
           </div>
           <p className="small muted" style={{ margin: "6px 0 0" }}>

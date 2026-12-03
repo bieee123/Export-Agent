@@ -214,6 +214,22 @@ button:disabled {
   box-shadow: 0 0 0 2px #c7ddce;
 }
 
+.country-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.country-flag {
+  width: 20px;
+  height: 15px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background-size: cover;
+  box-shadow: 0 0 0 1px rgba(24, 32, 24, 0.12);
+}
+
 .field {
   display: grid;
   gap: 6px;

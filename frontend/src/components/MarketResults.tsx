@@ -1,3 +1,4 @@
+import { CountryLabel } from "@/components/CountryLabel";
 import type { MarketRun } from "@/lib/api";
 
 function confidenceClass(value: string): string {
@@ -42,7 +43,9 @@ export function MarketResults({ run }: { run: MarketRun | null }) {
             <span className="rank-number">{score.rank}</span>
             <div className="rank-body">
               <div className="rank-head">
-                <strong>{score.country_code}</strong>
+                <strong>
+                  <CountryLabel code={score.country_code} />
+                </strong>
                 <span>{Number(score.score_total).toFixed(1)}</span>
               </div>
               <div className="score-bar" aria-hidden="true">
@@ -71,7 +74,9 @@ export function MarketResults({ run }: { run: MarketRun | null }) {
             {run.scores.map((score) => (
               <tr key={score.country_code}>
                 <td>{score.rank || "Belum"}</td>
-                <td>{score.country_code}</td>
+                <td>
+                  <CountryLabel code={score.country_code} />
+                </td>
                 <td>{Number(score.score_total).toFixed(2)}</td>
                 <td>
                   <span className={confidenceClass(score.confidence)}>{score.confidence}</span>
