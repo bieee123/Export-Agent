@@ -68,7 +68,7 @@ try {
 
   const home = await fetch(base);
   const homeText = await home.text();
-  assert(home.status === 200 && homeText.includes("Temukan buyer ekspor"), "public chat shell loads");
+  assert(home.status === 200 && homeText.includes("Riset pasar ekspor"), "public chat shell loads");
   assert(home.headers.get("x-content-type-options") === "nosniff", "security headers present");
 
   const demoResponse = await fetch(`${base}/api/backend/public/demo-requests`, {
