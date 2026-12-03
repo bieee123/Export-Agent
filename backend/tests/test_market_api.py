@@ -3,6 +3,8 @@ from __future__ import annotations
 import pytest
 from scripts.market_seed import seed_market
 
+from tests.auth_helpers import auth_headers
+
 
 @pytest.fixture
 def market_data(admin_session):
@@ -10,28 +12,19 @@ def market_data(admin_session):
         seed_market(admin_session)
 
 
-async def _login(client) -> str:
-    response = await client.post(
-        "/api/v1/auth/login",
-        json={"email": "owner@example.com", "password": "OwnerDevPassword123!"},
-    )
-    assert response.status_code == 200
-    return response.json()["csrf_token"]
-
-
 @pytest.mark.asyncio
 async def test_market_score_run(client, baseline, market_data):
-    csrf = await _login(client)
+    headers = auth_headers("owner@example.com")
     product = await client.post(
         "/api/v1/products",
         json={"name": "Market Test"},
-        headers={"x-csrf-token": csrf},
+        headers=headers,
     )
     product_id = product.json()["product"]["id"]
     response = await client.post(
         "/api/v1/market-score-runs",
         json={"product_id": product_id, "hs_code": "4402.90"},
-        headers={"x-csrf-token": csrf},
+        headers=headers,
     )
     assert response.status_code == 201, response.text
     body = response.json()
@@ -41,6 +34,8 @@ async def test_market_score_run(client, baseline, market_data):
     assert body["scores"][0]["score_total"] is not None
     assert body["scores"][0]["outreach_enabled"] is False
 
-    fetched = await client.get(f"/api/v1/market-score-runs/{body['id']}")
+    fetched = await client.get(
+        f"/api/v1/market-score-runs/{body['id']}", headers=headers
+    )
     assert fetched.status_code == 200
     assert fetched.json()["scores"][0]["country_code"] == body["scores"][0]["country_code"]

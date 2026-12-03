@@ -9,31 +9,24 @@ from app.core.http.safe_fetch import FetchedPage
 from app.gateways.llm.client import LlmResult
 from app.modules.identity.repo.models import Organization
 from app.modules.products.repo.models import Product
+from tests.auth_helpers import auth_headers
 
 
-async def _login(client, email: str, password: str) -> str:
-    response = await client.post(
-        "/api/v1/auth/login", json={"email": email, "password": password}
-    )
-    assert response.status_code == 200, response.text
-    return response.json()["csrf_token"]
-
-
-async def _create_product(client, csrf: str, name: str = "Briket Kelapa") -> dict:
+async def _create_product(client, headers: dict[str, str], name: str = "Briket Kelapa") -> dict:
     response = await client.post(
         "/api/v1/products",
         json={"name": name},
-        headers={"x-csrf-token": csrf},
+        headers=headers,
     )
     assert response.status_code == 201, response.text
     return response.json()
 
 
-async def _confirm(client, csrf: str, field: dict, **values) -> dict:
+async def _confirm(client, headers: dict[str, str], field: dict, **values) -> dict:
     response = await client.post(
         f"/api/v1/fact-fields/{field['id']}/confirm",
         json=values,
-        headers={"x-csrf-token": csrf},
+        headers=headers,
     )
     assert response.status_code == 200, response.text
     return response.json()
@@ -41,8 +34,8 @@ async def _confirm(client, csrf: str, field: dict, **values) -> dict:
 
 @pytest.mark.asyncio
 async def test_product_fact_sheet_confirm_and_snapshot(client, baseline):
-    csrf = await _login(client, "owner@example.com", "OwnerDevPassword123!")
-    detail = await _create_product(client, csrf)
+    headers = auth_headers("owner@example.com")
+    detail = await _create_product(client, headers)
     fields = {row["field_key"]: row for row in detail["fields"]}
     values = {
         "product_name": {"value_text": "Briket Tempurung Kelapa"},
@@ -53,29 +46,31 @@ async def test_product_fact_sheet_confirm_and_snapshot(client, baseline):
         "origin_country": {"value_text": "Indonesia"},
     }
     for key, payload in values.items():
-        detail = await _confirm(client, csrf, fields[key], **payload)
+        detail = await _confirm(client, headers, fields[key], **payload)
         fields = {row["field_key"]: row for row in detail["fields"]}
 
     snapshot = await client.post(
         f"/api/v1/products/{detail['product']['id']}/snapshots",
-        headers={"x-csrf-token": csrf},
+        headers=headers,
     )
     assert snapshot.status_code == 201, snapshot.text
     body = snapshot.json()
     assert body["version"] == 1
     assert len(body["snapshot_hash"]) == 64
 
-    refreshed = await client.get(f"/api/v1/products/{detail['product']['id']}")
+    refreshed = await client.get(
+        f"/api/v1/products/{detail['product']['id']}", headers=headers
+    )
     assert refreshed.json()["product"]["status"] == "confirmed"
 
 
 @pytest.mark.asyncio
 async def test_product_snapshot_requires_required_fields(client, baseline):
-    csrf = await _login(client, "owner@example.com", "OwnerDevPassword123!")
-    detail = await _create_product(client, csrf)
+    headers = auth_headers("owner@example.com")
+    detail = await _create_product(client, headers)
     response = await client.post(
         f"/api/v1/products/{detail['product']['id']}/snapshots",
-        headers={"x-csrf-token": csrf},
+        headers=headers,
     )
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "PRO-007"
@@ -85,8 +80,8 @@ async def test_product_snapshot_requires_required_fields(client, baseline):
 async def test_extraction_uses_source_and_marks_pending(
     client, baseline, admin_session, monkeypatch
 ):
-    csrf = await _login(client, "owner@example.com", "OwnerDevPassword123!")
-    detail = await _create_product(client, csrf, name="Extract Test")
+    headers = auth_headers("owner@example.com")
+    detail = await _create_product(client, headers, name="Extract Test")
     product_id = detail["product"]["id"]
     with admin_session.begin():
         product = admin_session.get(Product, product_id)
@@ -136,7 +131,7 @@ async def test_extraction_uses_source_and_marks_pending(
     )
     response = await client.post(
         f"/api/v1/products/{product_id}/extract",
-        headers={"x-csrf-token": csrf},
+        headers=headers,
     )
     assert response.status_code == 200, response.text
     body = response.json()
@@ -152,8 +147,8 @@ async def test_snapshot_is_append_only(client, baseline, admin_session):
 
     from app.modules.products.repo.models import FactSheetSnapshot
 
-    csrf = await _login(client, "owner@example.com", "OwnerDevPassword123!")
-    detail = await _create_product(client, csrf)
+    headers = auth_headers("owner@example.com")
+    detail = await _create_product(client, headers)
     fields = {row["field_key"]: row for row in detail["fields"]}
     values = {
         "product_name": {"value_text": "Briket Snapshot"},
@@ -164,10 +159,10 @@ async def test_snapshot_is_append_only(client, baseline, admin_session):
         "origin_country": {"value_text": "Indonesia"},
     }
     for key, payload in values.items():
-        await _confirm(client, csrf, fields[key], **payload)
+        await _confirm(client, headers, fields[key], **payload)
     snapshot = await client.post(
         f"/api/v1/products/{detail['product']['id']}/snapshots",
-        headers={"x-csrf-token": csrf},
+        headers=headers,
     )
     snapshot_id = snapshot.json()["id"]
     with pytest.raises(Exception) as exc:
@@ -182,7 +177,7 @@ async def test_snapshot_is_append_only(client, baseline, admin_session):
 
 @pytest.mark.asyncio
 async def test_product_rls_hides_other_tenant(client, baseline, admin_session):
-    csrf = await _login(client, "owner@example.com", "OwnerDevPassword123!")
+    headers = auth_headers("owner@example.com")
     with admin_session.begin():
         other = Organization(name="Other", country_code="ID", status="verified")
         admin_session.add(other)
@@ -191,6 +186,6 @@ async def test_product_rls_hides_other_tenant(client, baseline, admin_session):
         admin_session.add(product)
         admin_session.flush()
         other_id = product.id
-    response = await client.get(f"/api/v1/products/{other_id}")
+    response = await client.get(f"/api/v1/products/{other_id}", headers=headers)
     assert response.status_code == 404
-    assert csrf
+    assert headers

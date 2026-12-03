@@ -71,6 +71,15 @@ children.push(backendProcess);
 const healthy = await waitForBackend();
 if (!healthy) fail("Backend tidak siap dalam 30 detik. Cek log di atas.");
 
+console.log("[run] seed Better Auth accounts...");
+const authSeed = spawnSync(npm, ["run", "seed:auth"], {
+  cwd: frontend,
+  env,
+  stdio: "inherit",
+  shell: win,
+});
+if (authSeed.status !== 0) fail("Seed Better Auth gagal. Pastikan backend sudah di-seed.");
+
 console.log("[run] start frontend :3000");
 const frontendProcess = spawn(npm, ["run", "dev"], {
   cwd: frontend,

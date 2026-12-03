@@ -57,16 +57,32 @@ Buka:
 - Produk/fact sheet: `http://localhost:3000/seller/products`
 - Operator: `http://localhost:3000/operator`
 
+Auth memakai Better Auth. Setelah backend di-seed, buat akun auth seed:
+
+```powershell
+cd D:\Projects\Export-agent\frontend
+npm run seed:auth
+```
+
 Akun seed:
 
 - Admin: `admin@example.com`
 - Seller owner: `owner@example.com`
 
-Password ada di `backend/.env`:
+Password ada di `backend/.env` dan `frontend/.env.local`:
 
 ```text
 SEED_ADMIN_PASSWORD=...
 SEED_OWNER_PASSWORD=...
+```
+
+Auth env frontend ada di `frontend/.env.local`:
+
+```text
+AUTH_DATABASE_URL=postgresql://export_app:...@localhost:5432/export_agent_dev
+BETTER_AUTH_SECRET=...
+BETTER_AUTH_URL=http://localhost:3000
+AUTH_BRIDGE_SECRET=...
 ```
 
 ## Setup dari nol

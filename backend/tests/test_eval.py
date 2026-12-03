@@ -4,6 +4,7 @@ import pytest
 
 from app.modules.messaging.domain.eval_case_groups import build_cases
 from app.modules.messaging.repo.eval_models import EvalTestCase
+from tests.auth_helpers import auth_headers
 
 
 @pytest.fixture
@@ -24,14 +25,10 @@ def eval_cases(admin_session):
 
 @pytest.mark.asyncio
 async def test_operator_runs_eval_harness(client, baseline, eval_cases):
-    login = await client.post(
-        "/api/v1/auth/login",
-        json={"email": "admin@example.com", "password": "AdminDevPassword123!"},
-    )
-    csrf = login.json()["csrf_token"]
+    headers = auth_headers("admin@example.com")
     response = await client.post(
         "/api/v1/operator/eval-runs",
-        headers={"x-csrf-token": csrf, "origin": "http://test"},
+        headers=headers,
     )
     assert response.status_code == 201, response.text
     body = response.json()
@@ -40,9 +37,11 @@ async def test_operator_runs_eval_harness(client, baseline, eval_cases):
     assert body["critical_failed"] == 0
     assert body["status"] == "completed"
 
-    runs = await client.get("/api/v1/operator/eval-runs")
+    runs = await client.get("/api/v1/operator/eval-runs", headers=headers)
     assert runs.status_code == 200
     assert len(runs.json()) == 1
-    results = await client.get(f"/api/v1/operator/eval-runs/{body['id']}/results")
+    results = await client.get(
+        f"/api/v1/operator/eval-runs/{body['id']}/results", headers=headers
+    )
     assert results.status_code == 200
     assert len(results.json()) == 134

@@ -19,6 +19,7 @@ os.environ["ADMIN_DATABASE_URL"] = (
     "postgresql+psycopg://postgres:postgres@localhost:5432/export_agent_test"
 )
 os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-123456"
+os.environ["AUTH_BRIDGE_SECRET"] = "test-bridge-secret-that-is-long-enough-123456"
 os.environ["COOKIE_SECURE"] = "false"
 os.environ["ALLOWED_ORIGIN"] = "http://test"
 os.environ["LLM_PROVIDER"] = "stub"

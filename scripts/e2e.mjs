@@ -44,7 +44,7 @@ async function waitFor(url, attempts = 80) {
 }
 
 async function login(email, password) {
-  const response = await fetch(`${base}/api/backend/auth/login`, {
+  const response = await fetch(`${base}/api/auth/sign-in/email`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: base },
     body: JSON.stringify({ email, password }),
@@ -52,7 +52,15 @@ async function login(email, password) {
   const body = await response.json();
   if (response.status !== 200) throw new Error(`Login failed: ${JSON.stringify(body)}`);
   const cookies = response.headers.getSetCookie().map((value) => value.split(";")[0]);
-  return { cookie: cookies.join("; "), csrf: body.csrf_token, user: body.user };
+  const cookie = cookies.join("; ");
+  const meResponse = await fetch(`${base}/api/backend/auth/me`, {
+    headers: { cookie },
+  });
+  if (meResponse.status !== 200) {
+    throw new Error(`Session bridge failed: ${await meResponse.text()}`);
+  }
+  const me = await meResponse.json();
+  return { cookie, csrf: "", user: me.user };
 }
 
 function assert(condition, label) {
@@ -61,6 +69,12 @@ function assert(condition, label) {
 }
 
 try {
+  execFileSync(npm, ["run", "seed:auth"], {
+    cwd: frontend,
+    env: process.env,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
   start(python, ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"], backend);
   start(npm, ["run", "start", "--", "--port", "3000"], frontend);
   await waitFor("http://127.0.0.1:8000/health");
@@ -108,6 +122,45 @@ try {
 
   const gated = await fetch(`${base}/seller`, { redirect: "manual" });
   assert([302, 307, 308].includes(gated.status), "seller route redirects without session");
+
+  const registerEmail = `e2e-${Date.now()}@example.com`;
+  const registered = await fetch(`${base}/api/register`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: base },
+    body: JSON.stringify({
+      company_name: "E2E Register Exporter",
+      name: "E2E Register Exporter",
+      email: registerEmail,
+      password: "RegisterPassword123!",
+      country_code: "ID",
+    }),
+  });
+  assert(registered.status === 201, "seller registration succeeds");
+  const registerCookie = registered.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const registerMe = await fetch(`${base}/api/backend/auth/me`, {
+    headers: { cookie: registerCookie },
+  });
+  const registerBody = await registerMe.json();
+  assert(
+    registerMe.status === 200 &&
+      registerBody.user.email === registerEmail &&
+      registerBody.user.role === "seller_owner",
+    "registration session reaches business API",
+  );
+
+  const directSignup = await fetch(`${base}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: base },
+    body: JSON.stringify({
+      email: "owner@example.com",
+      password: "HijackPassword123!",
+      name: "Hijack",
+    }),
+  });
+  assert(directSignup.status === 403, "direct Better Auth signup is blocked");
 
   const owner = await login("owner@example.com", "OwnerDevPassword123!");
   const seller = await fetch(`${base}/seller`, { headers: { cookie: owner.cookie } });
