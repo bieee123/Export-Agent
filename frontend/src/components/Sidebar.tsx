@@ -16,7 +16,8 @@ import {
   UsersIcon,
   WalletIcon,
 } from "@/components/icons";
-import { api, type Role } from "@/lib/api";
+import type { Role } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 type Item = { href: string; label: string; icon: Icon };
@@ -60,12 +61,9 @@ export function Sidebar({ role, name }: { role: Role; name: string }) {
   };
 
   const logout = async () => {
-    try {
-      await api.logout();
-    } finally {
-      router.replace("/login");
-      router.refresh();
-    }
+    await authClient.signOut();
+    router.replace("/login");
+    router.refresh();
   };
 
   return (

@@ -184,20 +184,10 @@ export class ApiError extends Error {
   }
 }
 
-function cookie(name: string): string | null {
-  if (typeof document === "undefined") return null;
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1]) : null;
-}
-
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = init.method ?? "GET";
   const headers = new Headers(init.headers);
   if (init.body) headers.set("content-type", "application/json");
-  if (!["GET", "HEAD"].includes(method)) {
-    const csrf = cookie("csrf_token");
-    if (csrf) headers.set("x-csrf-token", csrf);
-  }
   const response = await fetch(`/api/backend${path}`, {
     ...init,
     method,
@@ -224,12 +214,6 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  login: (email: string, password: string) =>
-    request<{ user: User; csrf_token: string }>("/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    }),
-  logout: () => request<void>("/auth/logout", { method: "POST" }),
   me: () => request<Me>("/auth/me"),
   listSellers: () => request<Seller[]>("/operator/sellers"),
   listBudgets: () => request<Budget[]>("/operator/budgets"),

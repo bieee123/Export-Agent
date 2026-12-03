@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const backend = process.env.BACKEND_INTERNAL_URL ?? "http://localhost:8000";
-
 const nextConfig: NextConfig = {
   agentRules: false,
   async headers() {
@@ -14,14 +12,6 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
-      },
-    ];
-  },
-  async rewrites() {
-    return [
-      {
-        source: "/api/backend/:path*",
-        destination: `${backend}/api/v1/:path*`,
       },
     ];
   },

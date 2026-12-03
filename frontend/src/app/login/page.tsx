@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 
 import { ChatIcon } from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,14 +20,18 @@ export default function LoginPage() {
     setBusy(true);
     setError("");
     try {
-      const result = await api.login(email, password);
-      router.replace(result.user.role === "platform_admin" ? "/operator" : "/seller");
+      const result = await authClient.signIn.email({ email, password });
+      if (result.error) {
+        throw new Error(result.error.message ?? "Email atau password salah.");
+      }
+      const me = await api.me();
+      router.replace(me.user.role === "platform_admin" ? "/operator" : "/seller");
       router.refresh();
     } catch (err) {
       if (err instanceof ApiError) {
         setError(`${err.message}${err.correlationId ? ` (kode bantuan: ${err.correlationId})` : ""}`);
       } else {
-        setError("Login gagal. Coba lagi.");
+        setError(err instanceof Error ? err.message : "Login gagal. Coba lagi.");
       }
     } finally {
       setBusy(false);
@@ -43,7 +48,7 @@ export default function LoginPage() {
           <span className="brand-text">Export Buyer Agent</span>
         </Link>
         <h1 style={{ marginTop: 22 }}>Masuk ke workspace</h1>
-        <p>Gunakan akun yang diundang operator.</p>
+        <p>Gunakan akun seller atau operator.</p>
         {error ? <div className="error-box">{error}</div> : null}
         <form onSubmit={submit}>
           <label className="field">
@@ -69,9 +74,12 @@ export default function LoginPage() {
             />
           </label>
           <button className="button primary" style={{ width: "100%" }} disabled={busy}>
-            {busy ? "Memeriksa…" : "Masuk"}
+            {busy ? "Memeriksa..." : "Masuk"}
           </button>
         </form>
+        <p className="small muted" style={{ marginTop: 14 }}>
+          Belum punya akun? <Link className="text-link" href="/register">Daftar</Link>
+        </p>
       </section>
     </main>
   );
