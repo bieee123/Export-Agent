@@ -12,6 +12,7 @@ from app.core.logging.correlation import set_correlation_id
 from app.modules.ai_ops.api.router import router as ai_ops_router
 from app.modules.demo.api.public_router import router as demo_public_router
 from app.modules.demo.service.cleanup_demo import cleanup_loop
+from app.modules.identity.api.internal_router import router as internal_router
 from app.modules.identity.api.router import router as identity_router
 from app.modules.markets.api.router import data_router as market_data_router
 from app.modules.markets.api.router import router as markets_router
@@ -66,6 +67,7 @@ async def health() -> dict[str, str]:
 
 
 app.include_router(identity_router, prefix="/api/v1")
+app.include_router(internal_router, prefix="/api/v1")
 app.include_router(demo_public_router, prefix="/api/v1")
 app.include_router(ai_ops_router, prefix="/api/v1")
 app.include_router(operator_router, prefix="/api/v1")

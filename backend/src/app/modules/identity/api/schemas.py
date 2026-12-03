@@ -38,3 +38,21 @@ class LoginResponse(BaseModel):
 class MeResponse(BaseModel):
     user: UserResponse
     organization: OrganizationResponse | None
+
+
+class InternalRegisterRequest(BaseModel):
+    company_name: str = Field(min_length=2, max_length=200)
+    email: str = Field(min_length=3, max_length=320)
+    country_code: str = Field(default="ID", min_length=2, max_length=2)
+    website_url: str | None = Field(default=None, max_length=2048)
+
+
+class InternalRegisterResponse(BaseModel):
+    user_id: UUID
+    organization_id: UUID
+    email: str
+    role: str
+
+
+class InternalRollbackRequest(BaseModel):
+    user_id: UUID

@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     database_url: str = Field(alias="DATABASE_URL")
     admin_database_url: str = Field(alias="ADMIN_DATABASE_URL")
     secret_key: str = Field(alias="SECRET_KEY", min_length=32)
+    auth_bridge_secret: str = Field(alias="AUTH_BRIDGE_SECRET", min_length=32)
 
     cookie_secure: bool = Field(default=True, alias="COOKIE_SECURE")
     session_minutes: int = Field(default=60, alias="SESSION_MINUTES", ge=5, le=1440)

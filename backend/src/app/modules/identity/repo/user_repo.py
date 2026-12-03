@@ -23,12 +23,12 @@ async def count_for_org(session: AsyncSession, organization_id: UUID) -> int:
     return int(result.scalar_one())
 
 
-async def find_for_login(session: AsyncSession, email: str) -> dict[str, Any] | None:
+async def find_by_email(session: AsyncSession, email: str) -> dict[str, Any] | None:
     result = await session.execute(
         text(
             """
-            SELECT id, organization_id, email::text AS email, password_hash, role, status
-            FROM auth_find_user(:email)
+            SELECT id, organization_id, email::text AS email, role, status
+            FROM auth_find_business_user(:email)
             """
         ),
         {"email": email},
