@@ -62,7 +62,10 @@ async def count_since(
     statement = (
         select(func.count())
         .select_from(DemoRequest)
-        .where(DemoRequest.created_at >= since)
+        .where(
+            DemoRequest.created_at >= since,
+            DemoRequest.cached.is_(False),
+        )
     )
     if ip_hash is not None:
         statement = statement.where(DemoRequest.ip_hash == ip_hash)

@@ -10,11 +10,13 @@ from scripts.market_seed import seed_market
 from sqlalchemy import func, select
 
 from app.core.audit.audit_log import hash_ip
+from app.core.db.session import SessionLocal
 from app.core.errors.base import AppError
 from app.core.http.safe_fetch import FetchedPage
 from app.gateways.captcha.verify import verify_captcha
 from app.gateways.llm.client import LlmResult
 from app.modules.ai_ops.repo.models import LlmRun
+from app.modules.demo.repo import demo_repo
 from app.modules.demo.repo.models import DemoRequest
 from app.modules.demo.service.cleanup_demo import cleanup_expired
 
@@ -174,6 +176,30 @@ async def test_demo_domain_limit_is_database_backed(client, baseline, admin_sess
     response = await _post(client, "https://example.com")
     assert response.status_code == 429
     assert response.json()["error"]["code"] == "DEM-004"
+
+
+@pytest.mark.asyncio
+async def test_cached_demo_rows_do_not_count_toward_limits(admin_session):
+    ip_hash = hash_ip("127.0.0.1")
+    future = datetime.now(UTC) + timedelta(days=30)
+    with admin_session.begin():
+        for _ in range(3):
+            admin_session.add(
+                DemoRequest(
+                    website_url="https://ashacoco.com",
+                    domain="ashacoco.com",
+                    ip_hash=ip_hash,
+                    status="completed",
+                    cached=True,
+                    top_countries=[],
+                    buyer_preview=[],
+                    expires_at=future,
+                )
+            )
+    since = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    async with SessionLocal() as session:
+        assert await demo_repo.count_since(session, since=since, ip_hash=ip_hash) == 0
+        assert await demo_repo.count_since(session, since=since, domain="ashacoco.com") == 0
 
 
 @pytest.mark.asyncio
