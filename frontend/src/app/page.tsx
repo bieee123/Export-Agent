@@ -13,18 +13,22 @@ export default function HomePage() {
           </span>
           <span className="brand-text">Export Buyer Agent</span>
         </Link>
-        <nav aria-label="Akun">
+        <nav className="public-nav" aria-label="Akun">
           <Link className="button" href="/login">
             Masuk
+          </Link>
+          <Link className="button primary" href="/register">
+            Daftar
           </Link>
         </nav>
       </header>
       <section className="public-main">
         <header className="hero">
+          <span className="landing-pill">Demo pasar ekspor</span>
           <h1>Riset pasar ekspor, dimulai dari website Anda.</h1>
           <p>
-            Agent membaca produk exporter, memeriksa data impor, tarif, dan logistik,
-            lalu menampilkan tiga negara tujuan yang paling siap.
+            Masukkan website exporter. Agent membaca produk, memeriksa data impor, tarif,
+            dan logistik, lalu menampilkan tiga negara tujuan yang paling siap.
           </p>
         </header>
         <DemoChat />

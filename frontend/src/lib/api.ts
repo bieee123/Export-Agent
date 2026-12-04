@@ -164,6 +164,19 @@ export type DemoRequest = {
   expires_at: string;
 };
 
+export type DemoSummary = {
+  id: string;
+  domain: string;
+  status: string;
+  product_guess: DemoRequest["product_guess"];
+  top_countries: DemoCountry[] | null;
+  created_at: string;
+};
+
+export type DemoDetail = DemoRequest & {
+  country_scores: DemoCountry[] | null;
+};
+
 export type HsCodeOption = { code: string; description: string };
 export type CountryOption = {
   iso2: string;

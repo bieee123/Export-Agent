@@ -74,3 +74,19 @@ export async function backendGet<T>(path: string): Promise<T | null> {
     return null;
   }
 }
+
+export async function backendPost<T>(path: string): Promise<T | null> {
+  const requestHeaders = await authHeaders();
+  if (!requestHeaders) return null;
+  try {
+    const response = await fetch(`${backend}/api/v1${path}`, {
+      method: "POST",
+      headers: requestHeaders,
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as T;
+  } catch {
+    return null;
+  }
+}

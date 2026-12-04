@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { CountryLabel } from "@/components/CountryLabel";
-import type { ProductSummary } from "@/lib/api";
+import type { DemoSummary, ProductSummary } from "@/lib/api";
 import { backendGet, requireUser } from "@/lib/server-auth";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,10 @@ function statusLabel(status: string): string {
 export default async function SellerDashboard() {
   const me = await requireUser(["seller_owner", "seller_member"]);
   const org = me.organization;
-  const loaded = await backendGet<ProductSummary[]>("/products");
+  const [loaded, demos] = await Promise.all([
+    backendGet<ProductSummary[]>("/products"),
+    backendGet<DemoSummary[]>("/demo-requests"),
+  ]);
   const products = loaded ?? [];
   const confirmed = products.filter((product) => product.status === "confirmed").length;
   const pending = products.filter(
@@ -150,6 +153,26 @@ export default async function SellerDashboard() {
           </article>
         </aside>
       </section>
+
+      {demos && demos.length > 0 ? (
+        <section className="surface" style={{ marginTop: 16 }}>
+          <div className="section-head">
+            <h2>Demo tersimpan</h2>
+            <span className="small muted">{demos.length} demo</span>
+          </div>
+          <div className="product-list">
+            {demos.map((demo) => (
+              <Link className="product-row" key={demo.id} href={`/demo/${demo.id}`}>
+                <div>
+                  <strong>{demo.product_guess?.name ?? demo.domain}</strong>
+                  <span>{demo.domain}</span>
+                </div>
+                <span className="badge green">Buka detail</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

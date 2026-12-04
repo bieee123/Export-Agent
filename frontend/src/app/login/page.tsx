@@ -25,7 +25,11 @@ export default function LoginPage() {
         throw new Error(result.error.message ?? "Email atau password salah.");
       }
       const me = await api.me();
-      router.replace(me.user.role === "platform_admin" ? "/operator" : "/seller");
+      const next = new URLSearchParams(window.location.search).get("next");
+      const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : null;
+      router.replace(
+        safeNext ?? (me.user.role === "platform_admin" ? "/operator" : "/seller"),
+      );
       router.refresh();
     } catch (err) {
       if (err instanceof ApiError) {

@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { CountryLabel } from "@/components/CountryLabel";
-import { PilotForm } from "@/components/PilotForm";
 import type { DemoRequest } from "@/lib/api";
 
 export function DemoResult({ result }: { result: DemoRequest }) {
@@ -34,15 +33,14 @@ export function DemoResult({ result }: { result: DemoRequest }) {
       ))}
       <div className="card">
         <p className="small muted" style={{ margin: "0 0 10px" }}>
-          Buyer dan kontak belum ditampilkan pada demo ini. Skor pasar adalah alat bantu
-          keputusan, bukan jaminan permintaan.
+          Lihat analisis lengkap dan simpan hasil ini ke akun Anda. Login atau daftar
+          dulu; data akan otomatis masuk ke akun setelah berhasil.
         </p>
-        <PilotForm demoId={result.id} />
+        <Link className="button primary" href={`/demo/${result.id}`}>
+          Lihat detail lengkap
+        </Link>
         <p className="small muted" style={{ margin: "10px 0 0" }}>
-          Sudah punya akun?{" "}
-          <Link href="/login" style={{ color: "var(--green)", fontWeight: 650 }}>
-            Masuk
-          </Link>
+          Buyer dan kontak belum ditampilkan pada demo ini.
         </p>
       </div>
     </div>
