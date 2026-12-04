@@ -41,6 +41,14 @@ export async function POST(request: Request) {
   if (password.length < 12 || password.length > 128) {
     return bad("Password harus 12 sampai 128 karakter.");
   }
+  if (
+    !/[a-z]/.test(password) ||
+    !/[A-Z]/.test(password) ||
+    !/\d/.test(password) ||
+    !/[^A-Za-z0-9]/.test(password)
+  ) {
+    return bad("Password harus memuat huruf kecil, huruf kapital, angka, dan simbol.");
+  }
   if (!/^[A-Z]{2}$/.test(country)) {
     return bad("Kode negara harus 2 huruf.");
   }

@@ -35,7 +35,9 @@ export default function RegisterPage() {
       if (!response.ok) {
         throw new Error(payload?.error?.message ?? "Pendaftaran gagal.");
       }
-      router.replace("/seller");
+      const next = new URLSearchParams(window.location.search).get("next");
+      const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : null;
+      router.replace(safeNext ?? "/seller");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Pendaftaran gagal.");
@@ -89,6 +91,9 @@ export default function RegisterPage() {
               minLength={12}
               required
             />
+            <span className="small muted">
+              Minimal 12 karakter, ada huruf kecil, huruf kapital, angka, dan simbol.
+            </span>
           </label>
           <label className="field">
             Kode negara
