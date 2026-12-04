@@ -107,6 +107,15 @@ try {
     `${base}/api/backend/public/demo-requests/${demoBody.id}`,
   );
   assert(demoFetched.status === 200, "public demo result can be polled");
+
+  const detailGated = await fetch(`${base}/demo/${demoBody.id}`, {
+    redirect: "manual",
+  });
+  assert(
+    [302, 307, 308].includes(detailGated.status) &&
+      (detailGated.headers.get("location") ?? "").includes(`/login?next=/demo/${demoBody.id}`),
+    "full demo detail requires login",
+  );
   const pilot = await fetch(
     `${base}/api/backend/public/demo-requests/${demoBody.id}/pilot`,
     {
@@ -149,6 +158,51 @@ try {
       registerBody.user.email === registerEmail &&
       registerBody.user.role === "seller_owner",
     "registration session reaches business API",
+  );
+
+  const weakPassword = await fetch(`${base}/api/register`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: base },
+    body: JSON.stringify({
+      company_name: "Weak Password Exporter",
+      email: `weak-${Date.now()}@example.com`,
+      password: "weakpassword",
+      country_code: "ID",
+    }),
+  });
+  assert(weakPassword.status === 400, "weak registration password is rejected");
+
+  const claim = await fetch(
+    `${base}/api/backend/demo-requests/${demoBody.id}/claim`,
+    {
+      method: "POST",
+      headers: { cookie: registerCookie, origin: base },
+    },
+  );
+  const claimBody = await claim.json();
+  const claimedCountries = claimBody.country_scores ?? claimBody.top_countries;
+  assert(
+    claim.status === 200 &&
+      Array.isArray(claimedCountries) &&
+      claimedCountries.length >= 3,
+    "demo is claimed by the logged-in account",
+  );
+  const claimedPage = await fetch(`${base}/demo/${demoBody.id}`, {
+    headers: { cookie: registerCookie },
+  });
+  const claimedPageText = await claimedPage.text();
+  assert(
+    claimedPage.status === 200 && claimedPageText.includes("Hasil demo tersimpan"),
+    "claimed demo detail page loads",
+  );
+  const claimedList = await fetch(`${base}/api/backend/demo-requests`, {
+    headers: { cookie: registerCookie },
+  });
+  const claimedRows = await claimedList.json();
+  assert(
+    claimedList.status === 200 &&
+      claimedRows.some((row) => row.id === demoBody.id),
+    "claimed demo appears in account list",
   );
 
   const directSignup = await fetch(`${base}/api/auth/sign-up/email`, {
