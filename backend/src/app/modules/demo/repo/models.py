@@ -50,6 +50,7 @@ class DemoRequest(Base):
         PGUUID(as_uuid=True), ForeignKey("hs_codes.id"), nullable=True
     )
     top_countries: Mapped[list[Any] | None] = mapped_column(JSONB, nullable=True)
+    country_scores: Mapped[list[Any] | None] = mapped_column(JSONB, nullable=True)
     buyer_preview: Mapped[list[Any] | None] = mapped_column(JSONB, nullable=True)
     llm_cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(18, 6), nullable=True)
     contact_email: Mapped[str | None] = mapped_column(CITEXT, nullable=True)

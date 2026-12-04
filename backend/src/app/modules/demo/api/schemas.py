@@ -40,3 +40,18 @@ class DemoRequestResponse(BaseModel):
     cached: bool
     created_at: datetime
     expires_at: datetime
+
+
+class DemoSummaryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    domain: str
+    status: str
+    product_guess: dict[str, Any] | None
+    top_countries: list[Any] | None
+    created_at: datetime
+
+
+class DemoDetailResponse(DemoRequestResponse):
+    country_scores: list[Any] | None

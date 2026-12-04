@@ -15,7 +15,7 @@ async def list_hs_codes(session: AsyncSession) -> list[HsCode]:
 
 
 async def top_countries_for_hs(
-    session: AsyncSession, hs_code: str, *, limit: int = 3
+    session: AsyncSession, hs_code: str, *, limit: int | None = 3
 ) -> tuple[HsCode, list[dict]] | None:
     hs = await market_repo.get_hs_code(session, hs_code)
     version = await market_repo.active_scoring_version(session)
@@ -33,7 +33,8 @@ async def top_countries_for_hs(
         data, weights=version.weights, current_year=datetime.now(UTC).year
     )
     names = {country.iso2: country.name for country in countries}
-    ranked = [item for item in scores if item.rank > 0][:limit]
+    ranked = [item for item in scores if item.rank > 0]
+    selected = ranked if limit is None else ranked[:limit]
     rows = [
         {
             "country_code": item.country_code,
@@ -43,6 +44,6 @@ async def top_countries_for_hs(
             "explanation_text": item.explanation_text,
             "outreach_enabled": item.outreach_enabled,
         }
-        for item in ranked
+        for item in selected
     ]
     return hs, rows

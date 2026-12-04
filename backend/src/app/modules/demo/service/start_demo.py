@@ -52,6 +52,7 @@ async def _copy_cached(
     row.product_guess = cached.product_guess
     row.hs_code_id = cached.hs_code_id
     row.top_countries = cached.top_countries
+    row.country_scores = cached.country_scores
     row.llm_cost_usd = Decimal("0")
     await session.flush()
     return row
@@ -111,6 +112,7 @@ async def _run(session: AsyncSession, row: DemoRequest, ip: str | None) -> DemoR
     row.product_guess = result.product_guess
     row.hs_code_id = result.hs_code.id
     row.top_countries = result.top_countries
+    row.country_scores = result.country_scores
     row.llm_cost_usd = result.cost_usd
     await _record(session, row, "demo.completed", ip)
     await session.flush()

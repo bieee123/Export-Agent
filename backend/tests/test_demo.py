@@ -19,6 +19,7 @@ from app.modules.ai_ops.repo.models import LlmRun
 from app.modules.demo.repo import demo_repo
 from app.modules.demo.repo.models import DemoRequest
 from app.modules.demo.service.cleanup_demo import cleanup_expired
+from tests.auth_helpers import auth_headers
 
 
 @pytest.fixture
@@ -230,6 +231,63 @@ async def test_expired_demo_is_removed_on_next_request(
     assert response.status_code == 201
     with admin_session.begin():
         assert admin_session.get(DemoRequest, expired_id) is None
+
+
+@pytest.mark.asyncio
+async def test_seller_claim_rejects_incomplete_demo(client, baseline, admin_session):
+    row = DemoRequest(
+        website_url="https://pending.example",
+        domain="pending.example",
+        ip_hash=hash_ip("10.0.0.10"),
+        status="running",
+        buyer_preview=[],
+        expires_at=datetime.now(UTC) + timedelta(days=30),
+    )
+    with admin_session.begin():
+        admin_session.add(row)
+        admin_session.flush()
+        demo_id = row.id
+    response = await client.post(
+        f"/api/v1/demo-requests/{demo_id}/claim",
+        headers=auth_headers("owner@example.com"),
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "DEM-012"
+
+
+@pytest.mark.asyncio
+async def test_seller_claims_demo_and_lists_it(client, baseline, admin_session):
+    row = DemoRequest(
+        website_url="https://claim-test.example",
+        domain="claim-test.example",
+        ip_hash=hash_ip("10.0.0.9"),
+        status="completed",
+        product_guess={"name": "Kopi", "hs_code": "0901.11", "confidence": 0.9},
+        top_countries=[{"country_code": "US", "score_total": 70}],
+        country_scores=[{"country_code": "US", "score_total": 70}],
+        buyer_preview=[],
+        expires_at=datetime.now(UTC) + timedelta(days=30),
+    )
+    with admin_session.begin():
+        admin_session.add(row)
+        admin_session.flush()
+        demo_id = row.id
+
+    headers = auth_headers("owner@example.com")
+    claimed = await client.post(
+        f"/api/v1/demo-requests/{demo_id}/claim", headers=headers
+    )
+    assert claimed.status_code == 200, claimed.text
+    assert claimed.json()["id"] == str(demo_id)
+    assert claimed.json()["country_scores"][0]["country_code"] == "US"
+
+    listed = await client.get("/api/v1/demo-requests", headers=headers)
+    assert listed.status_code == 200
+    assert any(item["id"] == str(demo_id) for item in listed.json())
+
+    with admin_session.begin():
+        stored = admin_session.get(DemoRequest, demo_id)
+        assert stored.converted_organization_id == baseline["org_id"]
 
 
 @pytest.mark.asyncio

@@ -22,6 +22,7 @@ class DemoPipelineResult:
     product_guess: dict
     hs_code: HsCode
     top_countries: list[dict]
+    country_scores: list[dict]
     cost_usd: Decimal
 
 
@@ -63,11 +64,13 @@ async def run_demo_pipeline(
             "DEM-007", "Website tidak mengizinkan pengambilan halaman.", status_code=400
         )
     guess, hs, cost = await _guess_product(session, demo_id, page.text)
-    scored = await markets_public.top_countries_for_hs(session, hs.code)
+    scored = await markets_public.top_countries_for_hs(
+        session, hs.code, limit=None
+    )
     if scored is None or not scored[1]:
         raise AppError(
             "DEM-005",
             "Kategori produk belum didukung. Daftar tunggu tersedia.",
             status_code=400,
         )
-    return DemoPipelineResult(guess, scored[0], scored[1], cost)
+    return DemoPipelineResult(guess, scored[0], scored[1][:3], scored[1], cost)

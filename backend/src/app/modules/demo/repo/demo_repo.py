@@ -52,6 +52,21 @@ async def find_cached(
     return result.scalar_one_or_none()
 
 
+async def list_claimed(
+    session: AsyncSession, organization_id: UUID, *, now: datetime, limit: int = 5
+) -> list[DemoRequest]:
+    result = await session.execute(
+        select(DemoRequest)
+        .where(
+            DemoRequest.converted_organization_id == organization_id,
+            DemoRequest.expires_at > now,
+        )
+        .order_by(DemoRequest.created_at.desc())
+        .limit(limit)
+    )
+    return list(result.scalars().all())
+
+
 async def count_since(
     session: AsyncSession,
     *,
